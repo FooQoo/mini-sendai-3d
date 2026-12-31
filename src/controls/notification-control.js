@@ -89,7 +89,7 @@ export default class {
         const me = this;
 
         me._map = map;
-        me._container = createElement('div', {className: 'mapboxgl-ctrl ctrl-group'});
+        me._container = createElement('div', {className: 'maplibregl-ctrl ctrl-group'});
         me._container.style.display = 'none';
 
         me._element = createElement('div', {className: 'notification-ctrl'}, me._container);
@@ -223,7 +223,7 @@ export default class {
     _updateHeight(animate) {
         const me = this,
             module = me._modules.get(me._selected),
-            mapRect = me._container.closest('.mapboxgl-map').getBoundingClientRect(),
+            mapRect = me._container.closest('.maplibregl-map').getBoundingClientRect(),
             top = me._element.getBoundingClientRect().top,
             available = mapRect.bottom - BOTTOM_MARGIN - top,
             desired = module.height + CHROME_HEIGHT,

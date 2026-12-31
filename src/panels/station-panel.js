@@ -30,7 +30,8 @@ export default class extends Panel {
             currMonth = date.getMonth() + 1,
             currDate = date.getDate(),
             currHours = date.getHours(),
-            currMinutes = date.getMinutes();
+            currMinutes = date.getMinutes(),
+            searchHidden = configs.searchUrl ? '' : ' style="display: none;"';
 
         for (const station of stations) {
             const title = map.getLocalizedStationTitle(station),
@@ -96,16 +97,16 @@ export default class extends Panel {
             .setTitle([
                 '<div id="station-title-name">',
                 `<div>${titles.join(dict['and'])}</div>`,
-                '<div class="station-content-selector">',
+                `<div class="station-content-selector"${configs.searchUrl || exits.length ? '' : ' style="display: none;"'}>`,
                 '<span>',
                 '<input id="station-departure-button" type="radio" name="station">',
                 `<label for="station-departure-button">${dict['departures']}</label>`,
                 '</span>',
-                '<span>',
+                `<span${searchHidden}>`,
                 '<input id="station-to-button" type="radio" name="station">',
                 `<label for="station-to-button">${dict['to-here']}</label>`,
                 '</span>',
-                '<span>',
+                `<span${searchHidden}>`,
                 '<input id="station-from-button" type="radio" name="station">',
                 `<label for="station-from-button">${dict['from-here']}</label>`,
                 '</span>',

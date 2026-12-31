@@ -455,6 +455,53 @@ const gtfsReaders = {
 
 const gtfsFiles = Object.keys(gtfsReaders);
 
+// Assigns a shape that connects the stops with straight lines to the trips whose
+// shape is missing. The shapes.txt file is optional in GTFS.
+function complementShapes(results, color) {
+    const shapes = results.shapes = results.shapes || [],
+        shapeIds = new Set(shapes.map(({properties}) => properties.id)),
+        coordLookup = new Map(results.stops.map(({id, coord}) => [id, coord])),
+        generatedIds = new Map();
+
+    for (const trip of results.trips) {
+        const stopTimes = results.stop_times.get(trip.id);
+
+        if (shapeIds.has(trip.shape) || !stopTimes) {
+            continue;
+        }
+
+        const key = stopTimes.stops.join();
+
+        if (!generatedIds.has(key)) {
+            const coords = stopTimes.stops.map(id => coordLookup.get(id)).filter((coord, i, array) =>
+                    coord && (i === 0 || !array[i - 1] || coord[0] !== array[i - 1][0] || coord[1] !== array[i - 1][1])
+                ),
+                id = `stops.${generatedIds.size}`;
+
+            generatedIds.set(key, id);
+            if (coords.length > 1) {
+                const feature = lineString(coords, {id, type: 0, color, width: 2});
+
+                updateDistances(feature);
+                shapes.push(feature);
+            }
+        }
+        trip.shape = generatedIds.get(key);
+    }
+}
+
+// Returns the URL of the version that is valid on the given date
+function getGtfsUrl({gtfsUrl, gtfsVersions}, now) {
+    if (!gtfsVersions) {
+        return gtfsUrl;
+    }
+
+    const {date} = getServiceDate(now, configs.defaultTimezone),
+        started = gtfsVersions.filter(version => version <= date);
+
+    return gtfsUrl.replace(/\{version\}/, started.length ? started[started.length - 1] : gtfsVersions[0]);
+}
+
 function getFeatureCollection(shapes, stops, translations) {
     const features = shapes,
         stopGroups = new Map();
@@ -629,7 +676,11 @@ function getServiceExceptions(rows = [], date) {
 
 function loadGtfs(source, now, lang) {
     return new Promise((resolve, reject) => {
-        fetch(source.gtfsUrl).then(response => {
+        fetch(getGtfsUrl(source, now)).then(response => {
+            if (!response.ok) {
+                throw new Error(`Failed to load GTFS: ${response.status}`);
+            }
+
             const results = {},
                 reader = response.body.getReader(),
                 inflate = new Unzip(file => {
@@ -687,10 +738,12 @@ function loadGtfs(source, now, lang) {
                     return;
                 }
                 inflate.push(value);
-                reader.read().then(pump);
+                return reader.read().then(pump);
             });
-        });
+        }).catch(reject);
     }).then(results => {
+        complementShapes(results, source.color);
+
         const agency = results.agency || {},
             timezone = getTimezone(agency.timezone),
             {date, day} = getServiceDate(now, timezone),

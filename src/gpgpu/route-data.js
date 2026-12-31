@@ -1,4 +1,4 @@
-import {MercatorCoordinate} from 'mapbox-gl';
+import {MercatorCoordinate} from '../maplibre';
 import {MathUtils} from 'three';
 import LinearDataTexture from './linear-data-texture';
 

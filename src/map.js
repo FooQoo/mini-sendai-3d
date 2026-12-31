@@ -1,5 +1,5 @@
 import {featureEach} from '@turf/meta';
-import {Evented, FullscreenControl, LngLat, Map as Mapbox, MercatorCoordinate, NavigationControl} from 'mapbox-gl';
+import {Evented, FullscreenControl, LngLat, Map as Mapbox, MercatorCoordinate, NavigationControl} from './maplibre';
 import AnimatedPopup from 'mapbox-gl-animated-popup';
 import ActiveObjectLookup from './active-object-lookup';
 import animation from './animation';
@@ -160,10 +160,7 @@ export default class extends Evented {
         // This style overrides the option
         options.style = helpers.resolveAssetUrl('assets/style.json');
 
-        // The custom attribution will be appended only if ConfigControl is visible
-        if (!options.configControl) {
-            options.customAttribution = helpers.flat([options.customAttribution, configs.customAttribution]);
-        }
+        options.customAttribution = helpers.flat([options.customAttribution || [], configs.customAttribution]);
 
         me.map = new Mapbox(options);
 
@@ -846,12 +843,16 @@ export default class extends Evented {
             }
         };
 
-        map.setLayoutProperty('poi', 'text-field', [
-            'coalesce',
-            ['get', `name_${lang}`],
-            ['get', 'name_en'],
-            ['get', 'name']
-        ]);
+        for (const {id, metadata} of map.getStyle().layers) {
+            if (metadata && metadata['mt3d:label']) {
+                map.setLayoutProperty(id, 'text-field', [
+                    'coalesce',
+                    ['get', `name:${lang}`],
+                    ['get', 'name'],
+                    ['get', 'name_en']
+                ]);
+            }
+        }
 
         // Kept only as an anchor: plugins built against pre-glow versions
         // (e.g. mt3d-plugin-plateau) insert their own layers with beforeId
@@ -1005,6 +1006,34 @@ export default class extends Evented {
             }
         }
 
+        // The base map has no station labels, so create them from the station data
+        map.addSource('station-labels', {
+            type: 'geojson',
+            data: me.getStationLabels()
+        });
+        map.addLayer({
+            id: 'station-labels',
+            type: 'symbol',
+            source: 'station-labels',
+            minzoom: 11,
+            layout: {
+                'text-field': ['get', 'name'],
+                'text-font': ['Noto Sans Bold'],
+                'text-size': ['interpolate', ['linear'], ['zoom'], 11, 10, 14, 13, 17, 16],
+                'text-anchor': 'bottom',
+                'text-offset': [0, -.9],
+                'text-max-width': 9,
+                'text-padding': 2,
+                'symbol-sort-key': ['-', ['get', 'lines']]
+            },
+            paint: {
+                'text-color': 'hsl(210, 20%, 20%)',
+                'text-halo-color': 'hsla(0, 0%, 100%, .95)',
+                'text-halo-width': 1.6
+            },
+            metadata: {'mt3d:label': true}
+        });
+
         me.addLayer(me.trafficLayer, 'trees');
         // Defaults to beforeId 'poi', which is after the building/model layers -
         // both need to stay there so their composited glow isn't covered by
@@ -1148,19 +1177,19 @@ export default class extends Evented {
 
         if (me.modeControl) {
             const control = new MapboxGLButtonControl([{
-                className: 'mapboxgl-ctrl-underground',
+                className: 'maplibregl-ctrl-underground',
                 title: dict['enter-underground'],
                 eventHandler() {
                     me._setViewMode(me.viewMode === 'ground' ? 'underground' : 'ground');
                 }
             }, {
-                className: 'mapboxgl-ctrl-playback',
+                className: 'maplibregl-ctrl-playback',
                 title: dict['enter-playback'],
                 eventHandler() {
                     me._setClockMode(me.clockMode === 'realtime' ? 'playback' : 'realtime');
                 }
             }, {
-                className: 'mapboxgl-ctrl-eco',
+                className: 'maplibregl-ctrl-eco',
                 title: dict['enter-eco'],
                 eventHandler() {
                     me._setEcoMode(me.ecoMode === 'eco' ? 'normal' : 'eco');
@@ -1176,19 +1205,19 @@ export default class extends Evented {
 
         if (me.configControl) {
             map.addControl(new MapboxGLButtonControl([{
-                className: 'mapboxgl-ctrl-layers',
+                className: 'maplibregl-ctrl-layers',
                 title: dict['select-layers'],
                 eventHandler() {
                     me.layerPanel.addTo(me);
                 }
             }, {
-                className: 'mapboxgl-ctrl-tracking-mode',
+                className: 'maplibregl-ctrl-tracking-mode',
                 title: dict['select-tracking-mode'],
                 eventHandler() {
                     me.trackingModePanel.addTo(me);
                 }
             }, {
-                className: 'mapboxgl-ctrl-about',
+                className: 'maplibregl-ctrl-about',
                 title: dict['about'],
                 eventHandler() {
                     me.aboutPanel.addTo(me);
@@ -2167,9 +2196,12 @@ export default class extends Evented {
             `<br> <span class="train-type-label">${me.getLocalizedTrainTypeTitle(train.y)}</span> `,
             me.getLocalizedDestinationTitle(train.ds, train.d),
             '</div></div>',
-            `<strong>${dict['train-number']}:</strong> ${train.n}`,
-            !train.timetable ? ` <span class="desc-caution">${dict['special']}</span>` : '',
-            '<br>',
+            // The data of this fork has no train numbers
+            train.n ? [
+                `<strong>${dict['train-number']}:</strong> ${train.n}`,
+                !train.timetable ? ` <span class="desc-caution">${dict['special']}</span>` : '',
+                '<br>'
+            ].join('') : '',
             ad ? `<span class="desc-ad-cars" style="color: ${ad.textcolor};">${ad.description[lang]}</span><br>` : '',
             delay >= 60000 ? '<span class="desc-caution">' : '',
             '<strong>',
@@ -2442,6 +2474,30 @@ export default class extends Evented {
         });
     }
 
+    getStationLabels() {
+        const me = this,
+            lookup = new Map();
+
+        for (const station of me.stations.getAll()) {
+            const key = station.group.replace(/\.(ug|og)$/, ''),
+                label = lookup.get(key);
+
+            if (label) {
+                label.lines++;
+            } else {
+                lookup.set(key, {name: me.getLocalizedStationTitle(station), coord: station.coord, lines: 1});
+            }
+        }
+        return {
+            type: 'FeatureCollection',
+            features: [...lookup.values()].map(({name, coord, lines}) => ({
+                type: 'Feature',
+                geometry: {type: 'Point', coordinates: coord},
+                properties: {name, lines}
+            }))
+        };
+    }
+
     refreshBusData(replace) {
         const me = this,
             map = me.map,
@@ -2662,10 +2718,7 @@ export default class extends Evented {
                     filter: ['==', ['get', 'type'], 2],
                     layout: {
                         'text-field': ['get', 'name'],
-                        'text-font': [
-                            'Open Sans Bold',
-                            'Arial Unicode MS Bold'
-                        ],
+                        'text-font': ['Noto Sans Regular'],
                         'text-max-width': 9,
                         'text-padding': 2,
                         'text-size': 12,
@@ -2678,7 +2731,8 @@ export default class extends Evented {
                         'text-halo-color': 'rgba(255,255,255,1)',
                         'text-halo-width': 1
                     },
-                    minzoom: 14
+                    metadata: {'mt3d:label': true},
+                    minzoom: 15
                 });
                 layerIds.add(`busstops-poi-${id}`);
 
@@ -3144,57 +3198,59 @@ export default class extends Evented {
                 me.aboutPanel.updateContent();
             }).catch(error => {
                 console.log(error);
+                // Fall back to the timetable
+                me.refreshBuses(gtfsId);
             });
         }
     }
 
     updateUndergroundButton(mode) {
         const {container, dict} = this,
-            button = container.querySelector('.mapboxgl-ctrl-underground');
+            button = container.querySelector('.maplibregl-ctrl-underground');
 
         if (button) {
             const classList = button.classList;
 
             if (mode === 'underground') {
                 button.title = dict['exit-underground'];
-                classList.add('mapboxgl-ctrl-underground-visible');
+                classList.add('maplibregl-ctrl-underground-visible');
             } else {
                 button.title = dict['enter-underground'];
-                classList.remove('mapboxgl-ctrl-underground-visible');
+                classList.remove('maplibregl-ctrl-underground-visible');
             }
         }
     }
 
     updatePlaybackButton(mode) {
         const {container, dict} = this,
-            button = container.querySelector('.mapboxgl-ctrl-playback');
+            button = container.querySelector('.maplibregl-ctrl-playback');
 
         if (button) {
             const classList = button.classList;
 
             if (mode === 'playback') {
                 button.title = dict['exit-playback'];
-                classList.add('mapboxgl-ctrl-playback-active');
+                classList.add('maplibregl-ctrl-playback-active');
             } else {
                 button.title = dict['enter-playback'];
-                classList.remove('mapboxgl-ctrl-playback-active');
+                classList.remove('maplibregl-ctrl-playback-active');
             }
         }
     }
 
     updateEcoButton(mode) {
         const {container, dict} = this,
-            button = container.querySelector('.mapboxgl-ctrl-eco');
+            button = container.querySelector('.maplibregl-ctrl-eco');
 
         if (button) {
             const classList = button.classList;
 
             if (mode === 'eco') {
                 button.title = dict['exit-eco'];
-                classList.add('mapboxgl-ctrl-eco-active');
+                classList.add('maplibregl-ctrl-eco-active');
             } else {
                 button.title = dict['enter-eco'];
-                classList.remove('mapboxgl-ctrl-eco-active');
+                classList.remove('maplibregl-ctrl-eco-active');
             }
         }
     }
@@ -3208,8 +3264,12 @@ export default class extends Evented {
 
         helpersMapbox.setStyleOpacities(map, me.styleOpacities, isNotSearchResultMode ? factorKey : [`${factorKey}-route`, factorKey]);
         helpersMapbox.setSunlight(map, me.clock.getTime(), isUndergroundMode ? 0 : 1, true);
-        me.setLayerVisibility('hd-area', isUndergroundMode ? 'none' : 'visible');
-        me.setLayerVisibility('hd-elevated-area', isUndergroundMode ? 'none' : 'visible');
+        // The OpenStreetMap-based style of this fork has no HD road layers
+        for (const id of ['hd-area', 'hd-elevated-area']) {
+            if (map.getLayer(id)) {
+                me.setLayerVisibility(id, isUndergroundMode ? 'none' : 'visible');
+            }
+        }
         me.trafficLayer.setMode(viewMode, searchMode);
     }
 
@@ -3791,11 +3851,12 @@ export default class extends Evented {
                 const color = markedObject.color;
 
                 popup.setHTML([
-                    '<div class="thumbnail-image-container">',
-                    '<div class="ball-pulse"><div></div><div></div><div></div></div>',
-                    markedObject.thumbnail ?
-                        `<div class="thumbnail-image" style="background-image: url(\'${markedObject.thumbnail}\');"></div>` : '',
-                    '</div>',
+                    markedObject.thumbnail ? [
+                        '<div class="thumbnail-image-container">',
+                        '<div class="ball-pulse"><div></div><div></div><div></div></div>',
+                        `<div class="thumbnail-image" style="background-image: url(\'${markedObject.thumbnail}\');"></div>`,
+                        '</div>'
+                    ].join('') : '',
                     '<div class="railway-list">',
                     (Array.isArray(color) ? color.slice(0, 3) : [color])
                         .map(c => `<div class="line-strip" style="background-color: ${c};"></div>`).join(''),
@@ -3821,10 +3882,12 @@ export default class extends Evented {
                     colors[me.getLocalizedRailwayTitle(railway)] = railway.color;
                 }
                 popup.setHTML([
-                    '<div class="thumbnail-image-container">',
-                    '<div class="ball-pulse"><div></div><div></div><div></div></div>',
-                    `<div class="thumbnail-image" style="background-image: url(\'${stations[0].thumbnail}\');"></div>`,
-                    '</div>',
+                    stations[0].thumbnail ? [
+                        '<div class="thumbnail-image-container">',
+                        '<div class="ball-pulse"><div></div><div></div><div></div></div>',
+                        `<div class="thumbnail-image" style="background-image: url(\'${stations[0].thumbnail}\');"></div>`,
+                        '</div>'
+                    ].join('') : '',
                     '<div class="railway-list">',
                     Object.keys(railwayColors).map(stationTitle => {
                         const railwayTitles = Object.keys(railwayColors[stationTitle])
@@ -4139,6 +4202,7 @@ function normalizeDataSource(source, secrets) {
         flightUrl: updateOdptUrl(source.flightUrl, secrets),
         atisUrl: updateOdptUrl(source.atisUrl, secrets),
         gtfsUrl: updateOdptUrl(source.gtfsUrl, secrets),
+        gtfsVersions: source.gtfsVersions,
         vehiclePositionUrl: updateOdptUrl(source.vehiclePositionUrl, secrets),
         color: source.color,
         expiresAt: source.expiresAt

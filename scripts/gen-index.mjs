@@ -10,10 +10,8 @@ import {plugins} from './plugins.mjs';
 //
 // Site-specific and secret values are supplied through environment variables
 // and applied only when set:
-//   MAPBOX_ACCESS_TOKEN                 -> options.accessToken
 //   MT3D_SECRET_ODPT / MT3D_SECRET_CHALLENGE -> options.secrets
 //   MT3D_DATA_URL                       -> options.dataUrl
-//   MT3D_GA_ID                          -> Google Analytics measurement id
 //   MT3D_PLUGIN_<NAME>                  -> a plugin <script> and factory call
 // A plugin is included when its variable points at an existing file, whose
 // name the script references; in development the files are served live by
@@ -42,11 +40,7 @@ const isFile = p => {
     return Boolean(stat) && stat.isFile();
 };
 
-const token = process.env.MAPBOX_ACCESS_TOKEN;
 const dataUrl = process.env.MT3D_DATA_URL;
-if (dev && !token) {
-    console.warn('MAPBOX_ACCESS_TOKEN is not set; the base map will not be displayed.');
-}
 if (dev && dataUrl && !/^https?:/i.test(dataUrl) && !fs.existsSync('build/data')) {
     console.warn(`MT3D_DATA_URL=${dataUrl} refers to local data, but build/data does not exist; run 'npm run build' then 'npm run build-data' to generate it.`);
 }
@@ -54,14 +48,6 @@ if (dev && dataUrl && !/^https?:/i.test(dataUrl) && !fs.existsSync('build/data')
 fs.mkdirSync(destDir, {recursive: true});
 
 let html = fs.readFileSync(source, 'utf8');
-
-// Google Analytics: fill in the measurement id, or strip the tag when unset.
-if (process.env.MT3D_GA_ID) {
-    html = html.replace(/G-XXXXXXXXXX/g, process.env.MT3D_GA_ID);
-} else {
-    html = html.replace(/[ \t]*<script async src="https:\/\/www\.googletagmanager\.com[^]*?<\/script>\r?\n/, '');
-    html = html.replace(/[ \t]*<script>\r?\n[^]*?gtag\('config'[^]*?<\/script>\r?\n/, '');
-}
 
 if (dev) {
     // Use the unminified bundle; the dev build injects its CSS at runtime.
@@ -89,9 +75,6 @@ html = replaceOnce(html, /plugins: \[[^\]]*\]/, `plugins: [${included.map(plugin
 // but before the URL query parameters are applied, so a runtime override (e.g.
 // gtfsurl clearing dataUrl) takes precedence over the build-time value.
 const overrides = [];
-if (token) {
-    overrides.push(`options.accessToken = ${JSON.stringify(token)};`);
-}
 const secrets = [];
 if (process.env.MT3D_SECRET_ODPT) {
     secrets.push(`odpt: ${JSON.stringify(process.env.MT3D_SECRET_ODPT)}`);

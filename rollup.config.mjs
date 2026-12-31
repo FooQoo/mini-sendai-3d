@@ -8,7 +8,7 @@ import {visualizer} from 'rollup-plugin-visualizer';
 import cssimport from 'postcss-import';
 import inlinesvg from 'postcss-inline-svg';
 import strip from '@rollup/plugin-strip';
-import {onwarn, glsl, patches} from './rollup.shared.mjs';
+import {onwarn, glsl, mapboxAlias, patches} from './rollup.shared.mjs';
 
 const pkg = JSON.parse(fs.readFileSync('package.json'));
 const workerFile = `dist/${pkg.name}-worker.js`;
@@ -63,6 +63,7 @@ export default [{
         banner
     },
     plugins: [
+        mapboxAlias(),
         resolve({
             browser: true,
             preferBuiltins: false
@@ -94,6 +95,7 @@ export default [{
         banner
     },
     plugins: [
+        mapboxAlias(),
         resolve({
             browser: true,
             preferBuiltins: false
@@ -133,6 +135,7 @@ export default [{
         banner
     },
     plugins: [
+        mapboxAlias(),
         resolve({
             browser: true,
             preferBuiltins: false

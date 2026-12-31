@@ -1,12 +1,12 @@
-import {LngLatBounds} from 'mapbox-gl';
+import {LngLatBounds} from '../maplibre';
 import {MapboxLayer} from '@deck.gl/mapbox';
 import {parseCSSColor} from 'csscolorparser';
 import {clamp, gammaDecode, gammaEncode, includes, lerp, luminance, valueOrDefault} from './helpers';
 import * as SunCalc from 'suncalc';
+import SkyLayer from '../layers/sky-layer';
 
 const HOUR = 3600000;
 const BG_LAYER_IDS = ['background', 'background-underground'];
-const RADIAN_TO_DEGREE = 180 / Math.PI;
 
 // The map center must move at least this many degrees in latitude or longitude
 // before the sun-position-dependent lighting is refreshed, so it tracks large
@@ -29,6 +29,19 @@ const FOG_COLOR_STOPS = [
     {brightness: 0.2, color: [237, 204, 171, 0.7]}, // hsla(30, 65%, 80%, 0.7) - twilight
     {brightness: 0.4, color: [247, 251, 253, 0.9]} // hsla(200, 60%, 98%, 0.9) - day
 ];
+
+// Color of the upper sky, on the same brightness scale as FOG_COLOR_STOPS
+const SKY_COLOR_STOPS = [
+    {brightness: 0.01, color: [2, 5, 14, 1]}, // night
+    {brightness: 0.2, color: [88, 104, 150, 1]}, // twilight
+    {brightness: 0.4, color: [112, 170, 226, 1]} // day
+];
+
+// Text colors of the labels on a bright and a dark ground
+const LABEL_COLORS = {
+    bright: {text: 'hsl(210, 8%, 32%)', halo: 'hsla(0, 0%, 100%, .9)'},
+    dark: {text: 'hsl(210, 25%, 82%)', halo: 'hsla(215, 45%, 8%, .85)'}
+};
 
 /**
  * Returns the sunrise and sunset times for the local solar day that contains
@@ -83,28 +96,16 @@ export function setLayerProps(map, id, props) {
  *       polar angle is 0-90 (0 = straight above, 90 = at the horizon)
  */
 function getLight(map, type) {
-    const {properties} = map.style[`${type}Light`],
-        [r, g, b] = parseCSSColor(properties.get('color').toString()),
+    const {color, direction} = map.getEvaluatedLight(type),
+        [r, g, b] = color,
         result = {
-            color: [r, g, b],
+            color,
             intensity: .2126 * r / 255 + .7152 * g / 255 + .0722 * b / 255
         };
 
-    if (type === 'directional') {
-        // The evaluated direction is a Cartesian unit vector, so convert it back to
-        // [azimuthal, polar] in degrees (the inverse of Mapbox's spherical-to-Cartesian
-        // conversion) to reflect the value actually rendered, including mid-transition.
-        const {x, y, z} = properties.get('direction'),
-            radial = Math.sqrt(x * x + y * y + z * z),
-            polar = radial > 0 ? Math.acos(z / radial) * RADIAN_TO_DEGREE : 0;
-        let azimuthal = x !== 0 || y !== 0 ? Math.atan2(-y, -x) * RADIAN_TO_DEGREE + 90 : 0;
-
-        if (azimuthal < 0) {
-            azimuthal += 360;
-        }
-        result.direction = [azimuthal, polar];
+    if (direction) {
+        result.direction = direction;
     }
-
     return result;
 }
 
@@ -142,7 +143,7 @@ export function getAmbientLight(map) {
  * @returns {number} The brightness (0-1), or 0 if it cannot be measured
  */
 export function getBrightness(map) {
-    return map.style.getBrightness() || 0;
+    return map.getBrightness() || 0;
 }
 
 /**
@@ -167,8 +168,21 @@ export function hasCenterMoved(center, last) {
  *     a in 0-1)
  */
 export function getFogColor(map) {
-    const brightness = getBrightness(map),
-        stops = FOG_COLOR_STOPS;
+    return getColorAtBrightness(map, FOG_COLOR_STOPS);
+}
+
+/**
+ * Returns the color of the upper sky for the map's current brightness.
+ * @param {mapboxgl.Map} map - Mapbox's Map object
+ * @returns {Array<number>} The sky color as [r, g, b, a] (r, g, b in 0-255 sRGB,
+ *     a in 0-1)
+ */
+export function getSkyColor(map) {
+    return getColorAtBrightness(map, SKY_COLOR_STOPS);
+}
+
+function getColorAtBrightness(map, stops) {
+    const brightness = getBrightness(map);
 
     for (let i = 1; i < stops.length; i++) {
         const to = stops[i];
@@ -177,12 +191,7 @@ export function getFogColor(map) {
             const from = stops[i - 1],
                 t = clamp((brightness - from.brightness) / (to.brightness - from.brightness), 0, 1);
 
-            return [
-                lerp(from.color[0], to.color[0], t),
-                lerp(from.color[1], to.color[1], t),
-                lerp(from.color[2], to.color[2], t),
-                lerp(from.color[3], to.color[3], t)
-            ];
+            return from.color.map((value, index) => lerp(value, to.color[index], t));
         }
     }
 }
@@ -418,35 +427,34 @@ export function setSunlight(map, time, shadowIntensity, shadowOnly, transition) 
         }]);
         styleTransition.duration = duration;
     }
-    if (map.getLayer('sky')) {
-        map.setPaintProperty('sky', 'sky-atmosphere-sun', [sunAzimuth, sunAltitude]);
-    } else {
-        // The 'sky' layer type will be phased out in a future release of Mapbox GL JS
-        // (see https://docs.mapbox.com/style-spec/reference/layers/#sky). To avoid
-        // future compatibility problems, it is added here in code rather than declared
-        // in the style file, and created together with the initial sun position so the
-        // sky is correct from the first frame.
-        map.addLayer({
-            id: 'sky',
-            type: 'sky',
-            paint: {
-                'sky-opacity': [
-                    'interpolate',
-                    ['linear'],
-                    ['zoom'],
-                    0,
-                    0,
-                    5,
-                    0.3,
-                    8,
-                    1
-                ],
-                'sky-type': 'atmosphere',
-                'sky-atmosphere-color': 'hsl(220, 100%, 70%)',
-                'sky-atmosphere-sun-intensity': 20,
-                'sky-atmosphere-sun': [sunAzimuth, sunAltitude]
-            }
-        }, 'background');
+    if (!map.getLayer('sky')) {
+        // Everything below this layer is lit by it. 'trees' is the anchor before
+        // which map.js adds the railways later, so those are left untouched.
+        map.addLayer(new SkyLayer('sky', {getFogColor, getSkyColor}), 'trees');
+    }
+    updateLitLayers(map);
+}
+
+/**
+ * Updates the colors of the layers that are drawn above the sky layer (buildings
+ * and labels) to match the lights.
+ * @param {mapboxgl.Map} map - Mapbox's Map object
+ */
+function updateLitLayers(map) {
+    const {color: ambientColor, intensity} = map._lightTransition.to.ambient,
+        // Leave some contrast at night so that the buildings remain visible
+        tint = ambientColor.map(v => Math.pow(Math.pow(v / 255, 2.2) * intensity / .7 * .97 + .03, 1 / 2.2)),
+        {text, halo} = LABEL_COLORS[hasDarkBackground(map) ? 'dark' : 'bright'];
+
+    for (const {id, type, metadata} of map.getStyle().layers) {
+        if (type === 'fill-extrusion' && metadata && metadata['mt3d:color']) {
+            const color = parseCSSColor(metadata['mt3d:color']);
+
+            map.setPaintProperty(id, 'fill-extrusion-color', `rgb(${tint.map((v, i) => Math.round(v * color[i])).join(',')})`);
+        } else if (type === 'symbol' && metadata && metadata['mt3d:label']) {
+            map.setPaintProperty(id, 'text-color', text);
+            map.setPaintProperty(id, 'text-halo-color', halo);
+        }
     }
 }
 
