@@ -37,7 +37,7 @@
 	"helicopter": "Helicopter",
 	"drone": "Drone",
 	"bird": "Bird",
-	"about": "About Mini Tokyo 3D",
+	"about": "About Mini Sendai 3D",
 
 	"share-this": "Share this $1",
 	"train": "train",
@@ -94,7 +94,7 @@
 	"transfer-and-wait": "Transfer & wait for $1 min",
 	"cannot-find-train": "Cannot find a train that arrives that day",
 
-	"description": "<h3>About Mini Tokyo 3D</h3><p>This data visualization is provided by <a href=\"https://nagix.github.io\" target=\"_blank\">Akihiko Kusanagi</a>. The source of the public transportation data in this app is the <a href=\"https://www.odpt.org\" target=\"_blank\">Public Transportation Open Data Center</a>. They are based on the data provided by the public transportation operators. The accuracy and integrity of the data are not guaranteed. Please do not contact the public transportation operators directly regarding the content of the app.</p><p>For more info, please see the <a href=\"https://minitokyo3d.com/docs/master/\" target=\"_blank\">Mini Tokyo 3D User Guide</a>. Source code is available at <a href=\"https://github.com/nagix/mini-tokyo-3d\" target=\"_blank\">GitHub repository</a>.</p>",
+	"description": "<h3>About Mini Sendai 3D</h3><p>An unofficial, personal fork of <a href=\"https://minitokyo3d.com\" target=\"_blank\">Mini Tokyo 3D</a> by <a href=\"https://nagix.github.io\" target=\"_blank\">Akihiko Kusanagi</a>, with the map replaced by OpenStreetMap and the data replaced by that of Sendai.</p><p><b>Subway:</b> timetables from Sendai City open data as of July 1, 2023. Times at intermediate stations can be off by a minute or so.<br><b>JR and Sendai Airport Line:</b> times are <b>estimated</b> by spreading the hourly number of weekday trains evenly, also on weekends. Do not use them to catch a train.<br><b>City buses:</b> Sendai City Bus data from the Public Transportation Open Data Center.<br><b>Tracks:</b> approximate curves between the stations.</p><p>The subway and bus data by Sendai City and its Transportation Bureau (CC BY 4.0) has been modified. Station locations are based on Wikipedia (CC BY-SA 4.0). Please do not contact the operators about this app.</p><p>The source code and the changes are on <a href=\"https://github.com/FooQoo/mini-sendai-3d\" target=\"_blank\">GitHub</a>. The original is <a href=\"https://github.com/nagix/mini-tokyo-3d\" target=\"_blank\">nagix/mini-tokyo-3d</a> (MIT License).</p>",
 	"static-update": "Latest update on static data",
 	"dynamic-update": "Latest update on dynamic data",
 	"gtfs-feed-version": "GTFS feed version",

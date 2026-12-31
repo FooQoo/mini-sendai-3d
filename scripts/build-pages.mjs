@@ -9,8 +9,6 @@ const copyEntry = src => {
 
 fs.mkdirSync(dest, {recursive: true});
 
-copyEntry('.npmignore');
-
 for (const entry of fs.readdirSync('public')) {
     if (entry !== 'index.html') {
         copyEntry(path.join('public', entry));
@@ -24,5 +22,12 @@ for (const entry of fs.readdirSync('dist')) {
 }
 
 copyEntry('dist/assets');
+
+// License notices of this app and of the map library in the bundle
+copyEntry('LICENSE');
+fs.copyFileSync('node_modules/maplibre-gl/LICENSE.txt', path.join(dest, 'LICENSE-maplibre-gl.txt'));
+
+// Tells GitHub Pages to serve the files as they are
+fs.writeFileSync(path.join(dest, '.nojekyll'), '');
 
 console.log(`Assembled pages in ${dest}/`);
