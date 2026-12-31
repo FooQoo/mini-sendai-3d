@@ -20,8 +20,6 @@
 
 ## 本家との違い
 
-変更の全体は [PR #1](https://github.com/FooQoo/mini-sendai-3d/pull/1) で見られます。コミット履歴は本家のものを引き継いでいます。
-
 | | 本家 | このフォーク |
 |---|---|---|
 | 地図を動かす部品 | Mapbox GL JS v3 | [MapLibre GL JS v5](https://maplibre.org/)。違いは [`src/maplibre.js`](src/maplibre.js) で吸収 |
