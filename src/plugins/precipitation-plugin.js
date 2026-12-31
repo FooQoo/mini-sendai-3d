@@ -16,6 +16,8 @@ const MAX_TILE_ZOOM = 7;
 const REFRESH_INTERVAL = 300000;
 
 const PARTICLE_COUNT = 14000;
+// Below this zoom level, only the cloud overlay is shown
+const MIN_PARTICLE_ZOOM = 9;
 
 // Radar echoes weaker than this (in dBZ) hardly reach the ground
 const MIN_DBZ = 5;
@@ -274,7 +276,7 @@ class PrecipitationLayer {
         const me = this,
             {map, locations, data} = me;
 
-        if (!data) {
+        if (!data || map.getZoom() < MIN_PARTICLE_ZOOM) {
             return;
         }
 
