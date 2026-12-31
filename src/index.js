@@ -2,6 +2,7 @@ import Marker from './marker';
 import Map from './map';
 import {Panel} from './panels';
 import Plugin from './plugin';
+import precipitation from './plugins/precipitation-plugin';
 import Popup from './popup';
 import {ThreeLayer} from './layers';
 import maplibregl from './maplibre';
@@ -22,6 +23,7 @@ export {
     Panel,
     Plugin,
     Popup,
+    precipitation,
     THREE,
     ThreeLayer
 };

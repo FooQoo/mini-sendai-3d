@@ -33,7 +33,9 @@ void main() {
         gl_FragColor = vec4(dz < 0.0 ? tint : vec3(1.0), 1.0);
     } else if (dz < 0.0) {
         float depth = pitch.y / -dz;
-        gl_FragColor = vec4(fogColor.rgb, fogColor.a * smoothstep(fogRange.x, fogRange.y, depth));
+        // Fade out completely toward the horizon to hide the edge of the ground
+        float alpha = mix(fogColor.a, 1.0, smoothstep(fogRange.y, fogRange.y * 2.5, depth));
+        gl_FragColor = vec4(fogColor.rgb, alpha * smoothstep(fogRange.x, fogRange.y, depth));
     } else {
         float forward = pitch.x + y * pitch.y;
         float side = vPosition.x * halfFov.x;
