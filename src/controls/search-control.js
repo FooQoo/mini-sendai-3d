@@ -17,7 +17,7 @@ export default class {
         me._map = map;
 
         const container = me._container = createElement('div', {
-            className: 'mapboxgl-ctrl mapboxgl-ctrl-group'
+            className: 'maplibregl-ctrl maplibregl-ctrl-group'
         });
 
         const onBlur = () => {
@@ -26,7 +26,7 @@ export default class {
         };
 
         const button = me._button = createElement('button', {
-            className: 'mapboxgl-ctrl-search',
+            className: 'maplibregl-ctrl-search',
             type: 'button',
             title: me._title,
             onmousedown: () => {
@@ -49,7 +49,7 @@ export default class {
         }, container);
 
         const icon = createElement('span', {
-            className: 'mapboxgl-ctrl-icon',
+            className: 'maplibregl-ctrl-icon',
         }, button);
 
         // For Firefox

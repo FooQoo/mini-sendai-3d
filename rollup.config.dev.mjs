@@ -5,7 +5,7 @@ import image from '@rollup/plugin-image';
 import postcss from 'rollup-plugin-postcss';
 import cssimport from 'postcss-import';
 import inlinesvg from 'postcss-inline-svg';
-import {onwarn, glsl, patches} from './rollup.shared.mjs';
+import {onwarn, glsl, mapboxAlias, patches} from './rollup.shared.mjs';
 
 const pkg = JSON.parse(fs.readFileSync('package.json'));
 const workerFile = `dev/${pkg.name}-worker.js`;
@@ -39,6 +39,7 @@ export default [{
         sourcemap: true
     },
     plugins: [
+        mapboxAlias(),
         resolve({
             browser: true,
             preferBuiltins: false

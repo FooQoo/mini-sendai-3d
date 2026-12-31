@@ -7,7 +7,7 @@ import {hasDarkBackground} from '../helpers/helpers-mapbox';
 import MeshSet from '../mesh-set';
 import loadModel from '../mesh-set/model-loader';
 import ModelMeshSet from '../mesh-set/model-mesh-set';
-import {Point} from 'mapbox-gl';
+import {Point} from '../maplibre';
 import {Color, Scene, Vector3, WebGLRenderTarget} from 'three';
 
 const MAX_UG_CARS = 1000;

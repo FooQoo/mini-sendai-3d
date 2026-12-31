@@ -84,6 +84,15 @@ export default class {
 
         me._map = map;
 
+        // Collapse the attribution, which would show through the panel on a phone.
+        // It has been visible since the page was opened and can be reopened.
+        const attribution = map.container.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show');
+
+        if (attribution) {
+            attribution.classList.remove('maplibregl-compact-show');
+            attribution.removeAttribute('open');
+        }
+
         if (options.modal) {
             const background = me._background = createElement('div', {
                 className: 'modal-panel-background closed'

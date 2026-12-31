@@ -1,117 +1,92 @@
-# Mini Tokyo 3D
+# Mini Sendai 3D
 
-A real-time 3D digital map of Tokyo's public transport system.
+仙台の地下鉄、JR、仙台空港鉄道、市バスが動く3Dの地図です。
+[Mini Tokyo 3D](https://github.com/nagix/mini-tokyo-3d) をフォークし、地図を **OpenStreetMap** に、データを **仙台** に替えた、非公式の個人制作版です。
 
-![Screenshot](https://minitokyo3d.com/images/screenshot1.jpg)
+**公開ページ：<https://fooqoo.github.io/mini-sendai-3d/>**（ブラウザで動きます。登録は不要です）
 
-![Screenshot](https://minitokyo3d.com/images/screenshot2.jpg)
+*An unofficial fork of [Mini Tokyo 3D](https://github.com/nagix/mini-tokyo-3d) for Sendai, Japan, rendered with MapLibre GL JS and OpenStreetMap data instead of Mapbox. JR and Sendai Airport Transit times are estimates.*
 
-![Screenshot](https://minitokyo3d.com/images/screenshot3.jpg)
+> [!IMPORTANT]
+> **JR と仙台空港鉄道の時刻は推定です。乗車の案内には使えません。**
 
-See a [Live Demo](https://minitokyo3d.com).
+## できること
 
-## Demo Videos
+- 地下鉄、JR、仙台空港鉄道、市バスを、今の時刻に合わせて動かす。市バスは配信されている車両の位置を使います
+- 日付と時刻を選んで再生する（1倍から600倍）
+- 電車やバスを追いかける（カメラの動きは8種類）
+- 地上と地下の表示を切り替える。昼と夜で明るさが変わる
+- 駅、列車、バスを選んで時刻を見る。駅を検索する
 
-- [Demo Video (2025, English)](https://youtu.be/9Cks5UQU0vY)
-- [Demo Video (2025, Japanese)](https://youtu.be/8FC2adzAUIA)
-- [Demo Video (2021, English)](https://youtu.be/CGkHDAj8rGY)
-- [Demo Video (2021, Japanese)](https://youtu.be/C9AA3bDcHk8)
-- [Demo Video (2019, English)](https://youtu.be/sxFEwj0sBJk)
-- [Demo Video (2019, Japanese)](https://youtu.be/_3N651UnxDA)
+## 本家との違い
 
-## User Guides
+変更の全体は [PR #1](https://github.com/FooQoo/mini-sendai-3d/pull/1) で見られます。コミット履歴は本家のものを引き継いでいます。
 
-- [User Guide (English)](https://minitokyo3d.com/docs/master/)
-- [User Guide (Japanese)](https://minitokyo3d.com/docs/master/ja/)
-- [User Guide (French)](https://minitokyo3d.com/docs/master/fr/)
-- [User Guide (Simplified Chinese)](https://minitokyo3d.com/docs/master/zh-Hans/)
+| | 本家 | このフォーク |
+|---|---|---|
+| 地図を動かす部品 | Mapbox GL JS v3 | [MapLibre GL JS v5](https://maplibre.org/)。違いは [`src/maplibre.js`](src/maplibre.js) で吸収 |
+| 地図のデータ | Mapbox（アクセストークンが必要） | [OpenFreeMap](https://openfreemap.org/) が配る OpenStreetMap（登録もトークンも不要） |
+| 地図の見た目 | Mapbox 用のスタイル | [`scripts/sendai/gen-style.mjs`](scripts/sendai/gen-style.mjs) で書き直し |
+| 空、霧、昼夜の明るさ | Mapbox の機能 | [`src/layers/sky-layer.js`](src/layers/sky-layer.js) で自作 |
+| 交通データ | 首都圏 | 仙台（下の表） |
 
-## Developer Guides
+### できないこと
 
-- [Developer Guide (English)](https://minitokyo3d.com/docs/master/developer-guide/)
-- [Developer Guide (Japanese)](https://minitokyo3d.com/docs/master/ja/developer-guide/)
-- [Developer Guide (French)](https://minitokyo3d.com/docs/master/fr/developer-guide/)
-- [Developer Guide (Simplified Chinese)](https://minitokyo3d.com/docs/master/zh-Hans/developer-guide/)
+本家にあって、このフォークにないものです。
 
-## Cheat Sheet
+- 建物の影、街路樹、ランドマークの立体模型、細かい車線（Mapbox 用の素材のため）
+- 経路検索（本家のサーバーが首都圏用のため）
+- 列車の遅れと運行情報、飛行機、駅と路線の写真
+- 雨雲や花火などの追加レイヤー。載せるものがないので、レイヤーのボタンも出しません
 
-Operation | Description
---- | ---
-Mouse or finger drag | Pan
-Mouse wheel rotation | Zoom in/out
-Right click or Ctrl key + mouse drag | Tilt up/down and rotate
-Shift key + mouse drag | Box zoom
-Pinch in/out | Zoom in/out
-Two-finger drag | Tilt up/down and rotate
-Double-click or triple-tap | Zoom in
-Shift key + Double-click or two-finger tap | Zoom out
-Click or tap the search button | Show/hide the route search panel
-Click or tap +/- buttons | Zoom in/out
-Click or tap the compass button | Reset bearing to north
-Click or tap the compass button + mouse or finder drag | Rotate
-Click or tap the fullscreen button | Toggle the fullscreen mode
-Click or tap the eye button | Toggle the underground mode
-Click or tap the playback button | Toggle the playback mode
-Click or tap the battery button | Toggle the eco mode
-Click or tap the layer button | Show/hide the layer display settings panel
-Click or tap the camera button | Show/hide the tracking mode settings panel
-Click or tap the info button | Show/hide the app info panel
-Click or tap a train/aircraft/station | Enable tracking or select station
-Click or tap the map | Disable tracking or deselect station
-Hover a train/aircraft/station | Show the train/aircraft/station information
+新幹線、特急、貨物列車も入っていません。iPhone などの実機での確認はまだです。
 
-## Language Support
+## <a name="data"></a>データの出典と利用条件
 
-Currently, the following languages are supported. Any help or contribution with translations and additional language support is always greatly appreciated.
+| 対象 | 内容 | 本物か推定か | 出典と条件 |
+|---|---|---|---|
+| 地下鉄 南北線・東西線 | 全列車の始発駅と終着駅の時刻 | 本物（2023年7月1日時点）。途中駅は計算で、1分ほどずれることがある | 仙台市オープンデータ、CC BY 4.0 |
+| JR 各線 | 平日の1時間ごとの本数 | **時刻は推定**。本数を等間隔に並べたもので、土休日も平日の本数で動く | JR 東日本の駅の時刻表から本数を数えたもの |
+| 仙台空港鉄道 空港アクセス線 | 同上 | **時刻は推定** | 同上。公式の時刻表は再利用の条件が示されていないため、使っていない |
+| 仙台市バス | 時刻表と車両の位置 | 本物。**道筋は停留所を直線で結んだもの**（元のデータに道筋がないため） | 仙台市交通局、[公共交通オープンデータセンター](https://www.odpt.org/)、CC BY 4.0 |
+| 線路の形 | 駅と駅を結んだ曲線 | **おおよその形** | 下の駅の位置から計算 |
+| 駅の位置 | 緯度経度 | 本物（仙台駅はおおよそ） | English Wikipedia、CC BY-SA 4.0 |
+| 地図 | 道路、建物、地名など | 本物 | © OpenStreetMap contributors（ODbL）、© OpenMapTiles、OpenFreeMap |
 
-Language | User Interface | Map Labels | Stations, Railways, Airlines, etc. | User Guide
---- | --- | --- | --- | ---
-English | Yes | Yes | Yes | Yes
-Japanese | Yes | Yes | Yes | Yes
-French | Yes | Yes | Yes | Yes
-Chinese (Simplified) | Yes | Yes | Yes | Yes
-Chinese (Traditional) | Yes | Yes | Yes | -
-Korean | Yes | Yes | Yes | -
-Thai | Yes | - | - | -
-Nepali | Yes | - | - | -
-Portuguese (Brazil) | Yes | - | - | -
-Spanish | Yes | - | - | -
-German | Yes | - | - | -
+市バスの時刻表は、版の日付を [`src/configs.js`](src/configs.js) の `gtfsVersions` に並べています。今あるのは2027年1月8日の版までで、その後にダイヤが変わったら追加が必要です。
 
-If you want to contribute, please start with translating the UI messages in the `dictionary-<ISO 639-1 code>.json` file in the [`data`](https://github.com/nagix/mini-tokyo-3d/tree/master/data) directory. Then, if you have extra energy, add the title of each item in your language to [`airports.json`](https://github.com/nagix/mini-tokyo-3d/blob/master/data/airports.json), [`flight-statuses.json`](https://github.com/nagix/mini-tokyo-3d/blob/master/data/flight-statuses.json), [`operators.json`](https://github.com/nagix/mini-tokyo-3d/blob/master/data/operators.json), [`poi.json`](https://github.com/nagix/mini-tokyo-3d/blob/master/data/poi.json), [`rail-directions.json`](https://github.com/nagix/mini-tokyo-3d/blob/master/data/rail-directions.json), [`railways.json`](https://github.com/nagix/mini-tokyo-3d/blob/master/data/railways.json), [`stations.json`](https://github.com/nagix/mini-tokyo-3d/blob/master/data/stations.json), [`train-types.json`](https://github.com/nagix/mini-tokyo-3d/blob/master/data/train-types.json) in the [`data`](https://github.com/nagix/mini-tokyo-3d/tree/master/data) directory.
+交通事業者はこのアプリに関わっていません。表示内容の問い合わせはしないでください。
 
-## About Data
+## 動かし方
 
-The data for this visualization are sourced from the [Public Transportation Open Data Center](https://www.odpt.org), which includes station information and train timetables as well as real-time data such as train location information and status information of multiple railway lines in the Greater Tokyo area.
+Node.js 22 で確かめています。APIキーやトークンは要りません。
 
-## How to Build
-
-First, get access tokens for the public transportation data and map tiles by signing up at the [Public Transportation Open Data Center](https://developer.odpt.org/signup) and [Mapbox](https://account.mapbox.com/auth/signup/). At the Public Transportation Open Data Center, you need to get both tokens for ODPT Center and Challenge 2026.
-
-The latest version of Node.js is required. Move to the root directory of the application and install the dependencies.
-```bash
+```sh
 npm install
+npm run build-all-pages   # build/ に公開用のファイルができる
+npm run dev               # http://localhost:9966
 ```
 
-Provide the access tokens through environment variables and run the build. The script, dataset and static web page will be generated in the `build` directory.
-```bash
-MAPBOX_ACCESS_TOKEN=<Mapbox access token> \
-MT3D_SECRET_ODPT=<access token for Public Transportation Open Data Center> \
-MT3D_SECRET_CHALLENGE=<access token for Open Data Challenge for Public Transportation 2026> \
-npm run build-all
+`npm run dev` は `build/data` を読むので、先に `build-all-pages` を実行してください。
+
+地図の見た目と交通データは、次の2つで作り直せます。
+
+```sh
+node scripts/sendai/gen-style.mjs
+node scripts/sendai/gen-data.mjs
 ```
 
-Finally, place all the files in the `build` directory on your web server.
+公開ページは、`build/` の中身を `gh-pages` ブランチに置いたものです。`master` を変えただけでは、公開ページは変わりません。
 
-See the [Developer Guides](#developer-guides) for more details.
+## 本家の文書
 
-## License
+次の文書は本家のもので、首都圏と Mapbox を前提にしています。仙台版には当てはまらない所があります。
 
-Mini Tokyo 3D is available under the [MIT license](https://opensource.org/licenses/MIT).
+- [README-upstream.md](README-upstream.md)：本家の README（英語）
+- `docs/`、`USER_GUIDE-*.md`、`DEVELOPER_GUIDE-*.md`：本家のガイド（英語、日本語、中国語、フランス語）
 
-## Supporting Mini Tokyo 3D
+## ライセンス
 
-Your support, large or small, helps keep this project strong!
+コードは本家と同じ [MIT License](LICENSE) で、著作権表示も本家のものをそのまま残しています。
 
-- [Monthly donation through GitHub Sponsors](https://github.com/sponsors/nagix)
-- [One-time donation through PayPal](https://www.paypal.me/akusanagi)
+`data/` と `scripts/sendai/` のデータは、上の表の出典ごとの条件に従います。駅の位置をもとにしたデータは CC BY-SA 4.0 です。

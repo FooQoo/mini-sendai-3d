@@ -1,39 +1,7 @@
-// ODPT-compatible API base URL used to build the default data sources
-const ODPT_API_URL = 'https://api.odpt.org/api/v4/';
-const CHALLENGE_API_URL = 'https://api-challenge.odpt.org/api/v4/';
-
-// mini-tokyo aggregator endpoints used to build the default data sources
-const TID_URL = 'https://api.minitokyo3d.com/tid';
-const TRAIN_INFO_URL = 'https://api.minitokyo3d.com/traininfo';
-const ATIS_URL = 'https://api.minitokyo3d.com/atisinfo';
-const FLIGHT_URL = 'https://api.minitokyo3d.com/flight';
-
-// Operators whose train positions are fetched directly from ODPT
-const ODPT_OPERATORS_FOR_TRAIN = [
-    'Toei'
-];
-const CHALLENGE_OPERATORS_FOR_TRAIN = [
-    'Keikyu',
-    'Tobu'
-];
-
-// Operators whose train information is fetched directly from ODPT
-const ODPT_OPERATORS_FOR_TRAININFORMATION = [
-    'TWR',
-    'TokyoMetro',
-    'Toei',
-    'YokohamaMunicipal',
-    'MIR',
-    'TamaMonorail'
-];
-const CHALLENGE_OPERATORS_FOR_TRAININFORMATION = [
-    'jre-is',
-    'Tokyu',
-    'Keikyu',
-    'Tobu',
-    'Seibu',
-    'Keio'
-];
+// Sendai City Bus feeds published by the Public Transportation Open Data Center.
+// Neither of them needs an API key.
+const BUS_GTFS_URL = 'https://api-public.odpt.org/api/v4/files/odpt/SendaiMunicipal/bus_realtime_information.zip';
+const BUS_VEHICLE_POSITION_URL = 'https://api-public.odpt.org/api/v4/gtfs/realtime/odpt_SendaiMunicipal_bus_realtime_information_vehicle';
 
 const configs = {
 
@@ -135,8 +103,8 @@ const configs = {
     // Fade duration when an object is added or removed
     fadeDuration: 1000,
 
-    // Origin of coordinates (around Tokyo station)
-    defaultCenter: [139.7670, 35.6814],
+    // Origin of coordinates (around Sendai station)
+    defaultCenter: [140.8822, 38.2602],
 
     // Default zoom level
     defaultZoom: 14,
@@ -166,47 +134,42 @@ const configs = {
     // Default eco mode
     defaultEcoMode: 'normal',
 
-    // ODPT-compatible API hosts and the secrets key each one uses
-    odptHosts: {
-        'api.odpt.org': 'odpt',
-        'api-challenge.odpt.org': 'challenge'
-    },
+    // ODPT-compatible API hosts and the secrets key each one uses. This fork only
+    // uses data that is available without a key.
+    odptHosts: {},
 
     // Default data URL
-    dataUrl: 'https://minitokyo3d.com/data',
+    dataUrl: 'data',
 
     // Default data sources
     dataSources: [{
-        id: 'odpt',
-        trainUrl: `${ODPT_API_URL}odpt:Train?odpt:operator=${ODPT_OPERATORS_FOR_TRAIN.map(operator => `odpt.Operator:${operator}`).join(',')}`,
-        trainInfoUrl: `${ODPT_API_URL}odpt:TrainInformation?odpt:operator=${ODPT_OPERATORS_FOR_TRAININFORMATION.map(operator => `odpt.Operator:${operator}`).join(',')}`
-    }, {
-        id: 'challenge',
-        trainUrl: `${CHALLENGE_API_URL}odpt:Train?odpt:operator=${CHALLENGE_OPERATORS_FOR_TRAIN.map(operator => `odpt.Operator:${operator}`).join(',')}`,
-        trainInfoUrl: `${CHALLENGE_API_URL}odpt:TrainInformation?odpt:operator=${CHALLENGE_OPERATORS_FOR_TRAININFORMATION.map(operator => `odpt.Operator:${operator}`).join(',')}`,
-        expiresAt: '2027-03-13T00:00:00+09:00'
-    }, {
-        id: 'mt3d',
-        trainUrl: TID_URL,
-        trainInfoUrl: TRAIN_INFO_URL,
-        flightUrl: FLIGHT_URL,
-        atisUrl: ATIS_URL
+        id: 'sendai-bus',
+        gtfsUrl: `${BUS_GTFS_URL}?date={version}`,
+        // Dates of the published versions. The newest one that has started is used.
+        gtfsVersions: ['20261231', '20270101', '20270104', '20270108'],
+        vehiclePositionUrl: BUS_VEHICLE_POSITION_URL,
+        color: '#7E93AB'
     }],
 
-    // Route search URL
-    searchUrl: 'https://search.minitokyo3d.com/api/v1/routes',
+    // Route search URL. No route search service covers Sendai, so the search is
+    // hidden unless a URL is given.
+    searchUrl: '',
 
     // Timestamp when the static data was last updated
-    lastStaticUpdate: '2026-11-21 03:00:00',
+    lastStaticUpdate: '2026-12-31 17:30:00',
 
-    // String to show in an Mapbox's AttributionControl
-    customAttribution: '<a href="https://github.com/nagix/mini-tokyo-3d">© Akihiko Kusanagi</a>',
+    // Strings to show in the attribution control, in addition to that of the map
+    customAttribution: [
+        '<b>JR・空港線の時刻は推定</b>',
+        '<a href="https://github.com/nagix/mini-tokyo-3d">Mini Tokyo 3D © Akihiko Kusanagi</a>',
+        '<a href="https://github.com/FooQoo/mini-sendai-3d#data">仙台市・仙台市交通局 (CC BY 4.0) を加工</a>'
+    ],
 
     // Copyright string
     copyright: '© 2019-2026 Akihiko Kusanagi',
 
     // Share URL
-    shareUrl: 'https://minitokyo3d.com',
+    shareUrl: 'https://fooqoo.github.io/mini-sendai-3d/',
 
     // Supported events
     events: [

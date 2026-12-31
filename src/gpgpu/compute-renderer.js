@@ -1,4 +1,4 @@
-import {MercatorCoordinate} from 'mapbox-gl';
+import {MercatorCoordinate} from '../maplibre';
 import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
 import {ClampToEdgeWrapping, FloatType, GLSL3, MathUtils, NearestFilter, RGBAFormat, ShaderMaterial, WebGLRenderTarget} from 'three';
 import configs from '../configs';

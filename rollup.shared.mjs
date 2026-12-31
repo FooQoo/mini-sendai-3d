@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import replace from '@rollup/plugin-replace';
 import {createFilter} from '@rollup/pluginutils';
 
@@ -9,6 +10,12 @@ export const onwarn = (warning, defaultHandler) => {
     }
     defaultHandler(warning);
 };
+
+// Lets the packages written for Mapbox GL JS use the MapLibre GL JS adapter
+export const mapboxAlias = () => ({
+    name: 'mapbox-alias',
+    resolveId: id => (id === 'mapbox-gl' ? path.resolve('src/maplibre.js') : null)
+});
 
 export const glsl = () => {
     const filter = createFilter('**/*.glsl');
@@ -45,13 +52,18 @@ export const patches = ({nodeEnv, workerFile, stripDebugLogging}) => [
     replace(Object.assign({
         preventAssignment: true,
         'process.env.NODE_ENV': `'${nodeEnv}'`,
-        'Math.min(1.01*s,l)': 'Math.max(l,(e._camera.position[2]*e.worldSize+1000*e.pixelsPerMeter)/Math.cos(e._pitch))',
         'WORKER_STRING': () => fs.readFileSync(workerFile, {encoding: 'utf8'}).replace(/(?=`|\${|\\)/g, '\\')
     }, stripDebugLogging ? {
-        // Silences deck.gl/mapbox-gl's internal log.error() (e.g. Deck's
+        // Silences deck.gl/maplibre-gl's internal log.error() (e.g. Deck's
         // default onError) only for targets that also strip console.* calls.
         'log.error': '(() => () => {})'
     } : {})),
+    replace({
+        preventAssignment: true,
+        delimiters: ['', ''],
+        include: '**/mapbox-gl-animated-popup.js',
+        'mapboxgl-popup': 'maplibregl-popup'
+    }),
     replace({
         preventAssignment: true,
         include: '**/web-mercator-viewport.js',

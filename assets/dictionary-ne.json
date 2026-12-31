@@ -37,7 +37,7 @@
 	"helicopter": "हेलिकप्टर",
 	"drone": "ड्रोन",
 	"bird": "चरा",
-	"about": "मिनी टोक्यो थ्रीडीको बारेमा",
+	"about": "Mini Sendai 3D को बारेमा",
 
 	"share-this": "यो $1 साझा गर्नुहोस्",
 	"train": "ट्रेन",
@@ -94,7 +94,7 @@
 	"transfer-and-wait": "स्थानान्तरण / प्रतिक्षा $1 मिनेट",
 	"cannot-find-train": "त्यस दिन आइपुग्ने रेल भेट्न सक्दैन",
 
-	"description": "<h3>मिनी टोक्यो थ्रीडीको बारेमा</h3><p>यो डाटा दृश्यावलोकन <a href=\"https://nagix.github.io\" target=\"_blank\">Akihiko Kusanagi</a> द्वारा प्रदान गरिएको हो। यस अनुप्रयोगमा सार्वजनिक यातायात डेटाको स्रोत <a href=\"https://www.odpt.org\" target=\"_blank\">सार्वजनिक यातायात खुला डाटा केन्द्र</a> हो। तिनीहरू सार्वजनिक यातायात अपरेटरहरू द्वारा प्रदान डाटामा आधारित छन्। डाटाको शुद्धता र सत्यता ग्यारेन्टी छैन। कृपया अनुप्रयोगको सामग्रीको सन्दर्भमा सार्वजनिक यातायात अपरेटरहरूलाई सम्पर्क नगर्नुहोस्।</p><p>अधिक जानकारीको लागि, कृपया <a href=\"https://minitokyo3d.com/docs/master/\" target=\"_blank\">मिनी टोक्यो थ्रीडी प्रयोगकर्ता गाइड</a> हेर्नुहोस्। स्रोत कोड <a href=\"https://github.com/nagix/mini-tokyo-3d\" target=\"_blank\">GitHub भण्डार</a> मा उपलब्ध छ।</p>",
+	"description": "<h3>About Mini Sendai 3D</h3><p>An unofficial, personal fork of <a href=\"https://minitokyo3d.com\" target=\"_blank\">Mini Tokyo 3D</a> by <a href=\"https://nagix.github.io\" target=\"_blank\">Akihiko Kusanagi</a>, with the map replaced by OpenStreetMap and the data replaced by that of Sendai.</p><p><b>Subway:</b> timetables from Sendai City open data as of July 1, 2023. Times at intermediate stations can be off by a minute or so.<br><b>JR and Sendai Airport Line:</b> times are <b>estimated</b> by spreading the hourly number of weekday trains evenly, also on weekends. Do not use them to catch a train.<br><b>City buses:</b> timetables and vehicle positions from the Public Transportation Open Data Center. Routes are straight lines between stops.<br><b>Tracks:</b> approximate curves between the stations.</p><p>The subway and bus data by Sendai City and its Transportation Bureau (CC BY 4.0) has been modified. Station locations are based on Wikipedia (CC BY-SA 4.0). Please do not contact the operators about this app.</p><p>The source code and the changes are on <a href=\"https://github.com/FooQoo/mini-sendai-3d\" target=\"_blank\">GitHub</a>. The original is <a href=\"https://github.com/nagix/mini-tokyo-3d\" target=\"_blank\">nagix/mini-tokyo-3d</a> (MIT License).</p>",
 	"static-update": "स्थिर डाटा मा पछिल्लो अपडेट",
 	"dynamic-update": "गतिशील डेटामा पछिल्लो अपडेट",
 	"gtfs-feed-version": "GTFS फिड संस्करण",

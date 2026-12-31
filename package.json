@@ -1,14 +1,15 @@
 {
   "name": "mini-tokyo-3d",
   "version": "4.2.0",
-  "description": "A real-time 3D digital map of Tokyo's public transport system",
-  "homepage": "https://minitokyo3d.com",
+  "private": true,
+  "description": "An unofficial Sendai version of Mini Tokyo 3D, a real-time 3D digital map of public transport, based on MapLibre GL JS and OpenStreetMap",
+  "homepage": "https://fooqoo.github.io/mini-sendai-3d/",
   "bugs": {
-    "url": "https://github.com/nagix/mini-tokyo-3d/issues"
+    "url": "https://github.com/FooQoo/mini-sendai-3d/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nagix/mini-tokyo-3d.git"
+    "url": "git+https://github.com/FooQoo/mini-sendai-3d.git"
   },
   "license": "MIT",
   "author": "Akihiko Kusanagi",
@@ -25,6 +26,7 @@
   "scripts": {
     "build": "node scripts/clean.mjs dist && run-s bundle copy-assets",
     "build-all": "node scripts/clean.mjs build && run-s build build-pages build-data docs",
+    "build-all-pages": "node scripts/clean.mjs build && run-s build build-pages build-data",
     "build-data": "node scripts/build-data.mjs",
     "build-pages": "node scripts/build-pages.mjs && node scripts/gen-index.mjs prod",
     "bundle": "rollup -c",
@@ -37,6 +39,11 @@
     "docs:dev": "vuepress dev docs --no-cache",
     "lint": "eslint --cache . && sort-package-json --check",
     "prepublishOnly": "npm run build"
+  },
+  "overrides": {
+    "mapbox-gl-animated-popup": {
+      "mapbox-gl": "npm:maplibre-gl@^5.24.2"
+    }
   },
   "dependencies": {
     "@deck.gl/core": "^8.9.36",
@@ -66,8 +73,8 @@
     "geobuf": "^4.0.0",
     "gtfs-realtime-bindings": "^2.2.0",
     "japanese-holidays": "^1.0.10",
-    "mapbox-gl": "~3.37.0",
     "mapbox-gl-animated-popup": "^0.4.0",
+    "maplibre-gl": "^5.24.2",
     "pbf": "^5.2.1",
     "suncalc": "^2.1.4",
     "swiper": "^12.2.0",

@@ -16,7 +16,7 @@ export default class {
         me._map = map;
 
         me._container = createElement('div', {
-            className: 'mapboxgl-ctrl mapboxgl-ctrl-group'
+            className: 'maplibregl-ctrl maplibregl-ctrl-group'
         });
 
         me._buttons = me._options.map(options => {
@@ -28,7 +28,7 @@ export default class {
                     onclick: options.eventHandler
                 }, me._container),
                 icon = createElement('span', {
-                    className: 'mapboxgl-ctrl-icon',
+                    className: 'maplibregl-ctrl-icon',
                 }, button);
 
             // For Firefox

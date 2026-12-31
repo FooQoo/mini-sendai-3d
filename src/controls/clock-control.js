@@ -1,4 +1,4 @@
-import {Evented} from 'mapbox-gl';
+import {Evented} from '../maplibre';
 import JapaneseHolidays from 'japanese-holidays';
 import {createElement} from '../helpers/helpers';
 
@@ -40,7 +40,7 @@ export default class extends Evented {
 
         me._map = map;
 
-        me._container = createElement('div', {className: 'mapboxgl-ctrl ctrl-group'});
+        me._container = createElement('div', {className: 'maplibregl-ctrl ctrl-group'});
         me._element = createElement('div', {className: 'clock-ctrl'}, me._container);
         me._update();
 

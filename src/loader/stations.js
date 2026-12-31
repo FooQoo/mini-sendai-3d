@@ -1,4 +1,4 @@
-import {loadJSON, saveJSON, buildLookup, loadWikipediaThumbnails} from './helpers';
+import {loadJSON, saveJSON, buildLookup} from './helpers';
 
 export default async function() {
 
@@ -22,11 +22,6 @@ export default async function() {
 
         station.group = `${stationGroupID || id}.${altitude < 0 ? 'ug' : 'og'}`;
     }
-
-    await loadWikipediaThumbnails(lookup, data.map(({id, title}) => ({
-        id,
-        title: title['ja-Wiki'] || `${title['ja']}駅`
-    })));
 
     saveJSON('build/data/stations.json.gz', data);
 

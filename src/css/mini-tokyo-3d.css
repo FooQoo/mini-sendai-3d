@@ -1,4 +1,4 @@
-@import 'mapbox-gl';
+@import 'maplibre-gl/dist/maplibre-gl.css';
 
 .mini-tokyo-3d {
     width: 380px;
@@ -1030,110 +1030,110 @@
     background-color: rgba(51, 51, 51, 0.7);
 }
 .mini-tokyo-3d .ctrl-group,
-.mini-tokyo-3d .mapboxgl-ctrl-group {
+.mini-tokyo-3d .maplibregl-ctrl-group {
     border-radius: 10px;
 }
-.mini-tokyo-3d .mapboxgl-ctrl.ctrl-group button:not(:disabled):hover {
+.mini-tokyo-3d .maplibregl-ctrl.ctrl-group button:not(:disabled):hover {
     background-color: rgba(51, 51, 51, 0.7);
 }
-.mini-tokyo-3d .mapboxgl-ctrl-group button {
+.mini-tokyo-3d .maplibregl-ctrl-group button {
     width: 39px;
     height: 39px;
 }
-.mini-tokyo-3d .mapboxgl-ctrl-group button:first-child {
+.mini-tokyo-3d .maplibregl-ctrl-group button:first-child {
     border-radius: 10px 10px 0 0;
 }
-.mini-tokyo-3d .mapboxgl-ctrl-group button:last-child {
+.mini-tokyo-3d .maplibregl-ctrl-group button:last-child {
     border-radius: 0 0 10px 10px;
 }
-.mini-tokyo-3d .mapboxgl-ctrl-group button:only-child {
+.mini-tokyo-3d .maplibregl-ctrl-group button:only-child {
     border-radius: inherit;
 }
-.mini-tokyo-3d .mapboxgl-ctrl-search {
+.mini-tokyo-3d .maplibregl-ctrl-search {
     position: relative;
     transition: width 300ms ease;
 }
-.mini-tokyo-3d .mapboxgl-ctrl-search.expanded {
+.mini-tokyo-3d .maplibregl-ctrl-search.expanded {
     width: 250px;
 }
-.mini-tokyo-3d .mapboxgl-ctrl button.mapboxgl-ctrl-search .mapboxgl-ctrl-icon {
+.mini-tokyo-3d .maplibregl-ctrl button.maplibregl-ctrl-search .maplibregl-ctrl-icon {
     background: no-repeat right 10px center/19px svg-load('../../node_modules/@fortawesome/fontawesome-free/svgs/solid/magnifying-glass.svg', fill: #333);
 }
-.mini-tokyo-3d .mapboxgl-ctrl button.mapboxgl-ctrl-underground .mapboxgl-ctrl-icon {
+.mini-tokyo-3d .maplibregl-ctrl button.maplibregl-ctrl-underground .maplibregl-ctrl-icon {
     background: no-repeat center/23px svg-load('../../node_modules/@fortawesome/fontawesome-free/svgs/solid/eye.svg', fill: #333);
 }
-.mini-tokyo-3d .mapboxgl-ctrl button.mapboxgl-ctrl-underground-visible .mapboxgl-ctrl-icon {
+.mini-tokyo-3d .maplibregl-ctrl button.maplibregl-ctrl-underground-visible .maplibregl-ctrl-icon {
     background-image: svg-load('../../node_modules/@fortawesome/fontawesome-free/svgs/solid/eye.svg', fill: #33B5E5);
 }
-.mini-tokyo-3d .mapboxgl-ctrl button.mapboxgl-ctrl-playback .mapboxgl-ctrl-icon {
+.mini-tokyo-3d .maplibregl-ctrl button.maplibregl-ctrl-playback .maplibregl-ctrl-icon {
     background: no-repeat center/21px svg-load('../../node_modules/@fortawesome/fontawesome-free/svgs/solid/circle-play.svg', fill: #333);
 }
-.mini-tokyo-3d .mapboxgl-ctrl button.mapboxgl-ctrl-playback-active .mapboxgl-ctrl-icon {
+.mini-tokyo-3d .maplibregl-ctrl button.maplibregl-ctrl-playback-active .maplibregl-ctrl-icon {
     background-image: svg-load('../../node_modules/@fortawesome/fontawesome-free/svgs/solid/circle-play.svg', fill: #33B5E5);
 }
-.mini-tokyo-3d .mapboxgl-ctrl button.mapboxgl-ctrl-eco .mapboxgl-ctrl-icon {
+.mini-tokyo-3d .maplibregl-ctrl button.maplibregl-ctrl-eco .maplibregl-ctrl-icon {
     background: no-repeat center/21px svg-load('../../node_modules/@fortawesome/fontawesome-free/svgs/solid/battery-three-quarters.svg', fill: #333);
 }
-.mini-tokyo-3d .mapboxgl-ctrl button.mapboxgl-ctrl-eco-active .mapboxgl-ctrl-icon {
+.mini-tokyo-3d .maplibregl-ctrl button.maplibregl-ctrl-eco-active .maplibregl-ctrl-icon {
     background-image: svg-load('../../node_modules/@fortawesome/fontawesome-free/svgs/solid/battery-three-quarters.svg', fill: #33B5E5);
 }
-.mini-tokyo-3d .mapboxgl-ctrl button.mapboxgl-ctrl-layers .mapboxgl-ctrl-icon {
+.mini-tokyo-3d .maplibregl-ctrl button.maplibregl-ctrl-layers .maplibregl-ctrl-icon {
     background: no-repeat center/21px svg-load('../../node_modules/@fortawesome/fontawesome-free/svgs/solid/layer-group.svg', fill: #333);
 }
-.mini-tokyo-3d .mapboxgl-ctrl button.mapboxgl-ctrl-tracking-mode .mapboxgl-ctrl-icon {
+.mini-tokyo-3d .maplibregl-ctrl button.maplibregl-ctrl-tracking-mode .maplibregl-ctrl-icon {
     background: no-repeat center/19px svg-load('../../node_modules/@fortawesome/fontawesome-free/svgs/solid/video.svg', fill: #333);
 }
-.mini-tokyo-3d .mapboxgl-ctrl button.mapboxgl-ctrl-about .mapboxgl-ctrl-icon {
+.mini-tokyo-3d .maplibregl-ctrl button.maplibregl-ctrl-about .maplibregl-ctrl-icon {
     background: no-repeat center/21px svg-load('../../node_modules/@fortawesome/fontawesome-free/svgs/solid/circle-info.svg', fill: #333);
 }
-.mini-tokyo-3d .mapboxgl-popup-content {
+.mini-tokyo-3d .maplibregl-popup-content {
     color: #fff;
     background-color: rgba(0, 0, 0, 0.7);
     pointer-events: none;
 }
-.mini-tokyo-3d .popup-touch .mapboxgl-popup-content {
+.mini-tokyo-3d .popup-touch .maplibregl-popup-content {
     pointer-events: auto;
 }
-.mini-tokyo-3d .highlighted .mapboxgl-popup-content {
+.mini-tokyo-3d .highlighted .maplibregl-popup-content {
     background-color: rgba(102, 102, 102, 0.7);
 }
-.mini-tokyo-3d .popup-ad-cars .mapboxgl-popup-content {
+.mini-tokyo-3d .popup-ad-cars .maplibregl-popup-content {
     padding: 5px 10px;
     font-weight: bold;
 }
-.mini-tokyo-3d .popup-exit .mapboxgl-popup-content {
+.mini-tokyo-3d .popup-exit .maplibregl-popup-content {
     padding: 5px 10px;
 }
-.mini-tokyo-3d .mapboxgl-popup-anchor-top .mapboxgl-popup-tip,
-.mini-tokyo-3d .mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip,
-.mini-tokyo-3d .mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip {
+.mini-tokyo-3d .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.mini-tokyo-3d .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.mini-tokyo-3d .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
     border-bottom-color: rgba(0, 0, 0, 0.7);
 }
-.mini-tokyo-3d .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip,
-.mini-tokyo-3d .mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip,
-.mini-tokyo-3d .mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip {
+.mini-tokyo-3d .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.mini-tokyo-3d .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.mini-tokyo-3d .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
     border-top-color: rgba(0, 0, 0, 0.7);
 }
-.mini-tokyo-3d .mapboxgl-popup-anchor-left .mapboxgl-popup-tip {
+.mini-tokyo-3d .maplibregl-popup-anchor-left .maplibregl-popup-tip {
     border-right-color: rgba(0, 0, 0, 0.7);
 }
-.mini-tokyo-3d .mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
+.mini-tokyo-3d .maplibregl-popup-anchor-right .maplibregl-popup-tip {
     border-left-color: rgba(0, 0, 0, 0.7);
 }
-.mini-tokyo-3d .mapboxgl-popup-anchor-top.highlighted .mapboxgl-popup-tip,
-.mini-tokyo-3d .mapboxgl-popup-anchor-top-left.highlighted .mapboxgl-popup-tip,
-.mini-tokyo-3d .mapboxgl-popup-anchor-top-right.highlighted .mapboxgl-popup-tip {
+.mini-tokyo-3d .maplibregl-popup-anchor-top.highlighted .maplibregl-popup-tip,
+.mini-tokyo-3d .maplibregl-popup-anchor-top-left.highlighted .maplibregl-popup-tip,
+.mini-tokyo-3d .maplibregl-popup-anchor-top-right.highlighted .maplibregl-popup-tip {
     border-bottom-color: rgba(102, 102, 102, 0.7);
 }
-.mini-tokyo-3d .mapboxgl-popup-anchor-bottom.highlighted .mapboxgl-popup-tip,
-.mini-tokyo-3d .mapboxgl-popup-anchor-bottom-left.highlighted .mapboxgl-popup-tip,
-.mini-tokyo-3d .mapboxgl-popup-anchor-bottom-right.highlighted .mapboxgl-popup-tip {
+.mini-tokyo-3d .maplibregl-popup-anchor-bottom.highlighted .maplibregl-popup-tip,
+.mini-tokyo-3d .maplibregl-popup-anchor-bottom-left.highlighted .maplibregl-popup-tip,
+.mini-tokyo-3d .maplibregl-popup-anchor-bottom-right.highlighted .maplibregl-popup-tip {
     border-top-color: rgba(102, 102, 102, 0.7);
 }
-.mini-tokyo-3d .mapboxgl-popup-anchor-left.highlighted .mapboxgl-popup-tip {
+.mini-tokyo-3d .maplibregl-popup-anchor-left.highlighted .maplibregl-popup-tip {
     border-right-color: rgba(102, 102, 102, 0.7);
 }
-.mini-tokyo-3d .mapboxgl-popup-anchor-right.highlighted .mapboxgl-popup-tip {
+.mini-tokyo-3d .maplibregl-popup-anchor-right.highlighted .maplibregl-popup-tip {
     border-left-color: rgba(102, 102, 102, 0.7);
 }
 .mini-tokyo-3d .search-box {
@@ -1420,7 +1420,7 @@
     .mini-tokyo-3d .notification,
     .mini-tokyo-3d .panel,
     .mini-tokyo-3d .modal-panel-background,
-    .mini-tokyo-3d .mapboxgl-ctrl-search {
+    .mini-tokyo-3d .maplibregl-ctrl-search {
         transition: none;
     }
     .mini-tokyo-3d .notification-ctrl.selected .notification-body,

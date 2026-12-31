@@ -66,17 +66,20 @@ export default class extends Panel {
         if (me.isOpen()) {
             const {dict, gtfs, lastDynamicUpdate} = me._map,
                 gtfsArray = [...gtfs.values()],
-                creditsOpen = !!me._creditsOpen;
+                creditsOpen = !!me._creditsOpen,
+                hasThumbnails = [me._map.stations, me._map.railways].some(
+                    dataset => dataset.getAll().some(({thumbnailCredit}) => thumbnailCredit)
+                );
 
             me.setHTML([
                 dict['description'].replace(/<h3>.*<\/h3>/, ''),
                 `<p>${configs.copyright}</p>`,
-                [
+                hasThumbnails ? [
                     `<details class="acd-details"${creditsOpen ? ' open' : ''} id="thumbnail-credits">`,
                     `<summary class="card-title">${dict['photo-credits']}</summary>`,
                     `<div class="card-body">${creditsOpen ? me._buildThumbnailCredits() : ''}</div>`,
                     '</details>'
-                ].join(''),
+                ].join('') : '',
                 `<div class="card-title">${dict['static-update']}</div>`,
                 `<div class="card-body">${configs.lastStaticUpdate}</div>`,
                 `<div class="card-title">${dict['dynamic-update']}</div>`,
@@ -94,7 +97,12 @@ export default class extends Panel {
                 ].join('') : ''
             ].join(''));
 
-            me._container.querySelector('#thumbnail-credits').addEventListener('toggle', ({target}) => {
+            const creditsElement = me._container.querySelector('#thumbnail-credits');
+
+            if (!creditsElement) {
+                return me;
+            }
+            creditsElement.addEventListener('toggle', ({target}) => {
                 me._creditsOpen = target.open;
                 if (target.open) {
                     target.querySelector('.card-body').innerHTML = me._buildThumbnailCredits();

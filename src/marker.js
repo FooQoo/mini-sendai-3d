@@ -1,6 +1,6 @@
 import configs from './configs';
 import {bindAll} from './helpers/helpers';
-import {Evented, Marker} from 'mapbox-gl';
+import {Evented, Marker} from './maplibre';
 
 // Movement tolerance in pixels to distinguish a tap from a drag starting on the marker
 const TAP_MOVE_TOLERANCE = 10;

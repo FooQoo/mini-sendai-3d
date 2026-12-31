@@ -233,14 +233,17 @@ export function loadBusData(source, now, lang) {
 
     // The service date is derived inside the worker from the feed's own
     // agency_timezone (see worker.js), so only the absolute time is passed here.
-    return new Promise(resolve => {
+    return new Promise((resolve, reject) => {
         proxy.load(source, now, lang, Comlink.proxy(data => {
             proxy[Comlink.releaseProxy]();
             worker.terminate();
             resolve(Object.assign({
                 featureCollection: geobuf.decode(new PbfReader(data[0]))
             }, decode(new PbfReader(data[1]))));
-        }));
+        })).catch(error => {
+            worker.terminate();
+            reject(error);
+        });
     });
 }
 
