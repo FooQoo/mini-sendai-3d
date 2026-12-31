@@ -1204,13 +1204,16 @@ export default class extends Evented {
         me.aboutPanel = new AboutPanel();
 
         if (me.configControl) {
-            map.addControl(new MapboxGLButtonControl([{
+            // The layer button is only useful when there is a plugin to list
+            const layerButtons = me.plugins.length ? [{
                 className: 'maplibregl-ctrl-layers',
                 title: dict['select-layers'],
                 eventHandler() {
                     me.layerPanel.addTo(me);
                 }
-            }, {
+            }] : [];
+
+            map.addControl(new MapboxGLButtonControl([...layerButtons, {
                 className: 'maplibregl-ctrl-tracking-mode',
                 title: dict['select-tracking-mode'],
                 eventHandler() {

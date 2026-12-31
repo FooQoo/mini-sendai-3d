@@ -69,8 +69,7 @@ for (const plugin of plugins) {
 }
 html = replaceOnce(html, /([ \t]*)<!-- plugins -->\r?\n/, (_match, indent) =>
     included.map(plugin => `${indent}<script src="${plugin.file}"></script>\n`).join(''), 'plugins marker');
-html = replaceOnce(html, /plugins: \[([^\]]*)\]/, (_match, builtin) =>
-    `plugins: [${[builtin, ...included.map(plugin => plugin.factory)].filter(Boolean).join(', ')}]`, 'plugins list');
+html = replaceOnce(html, /plugins: \[[^\]]*\]/, `plugins: [${included.map(plugin => plugin.factory).join(', ')}]`, 'plugins list');
 
 // Inject build-time overrides at the marker, which sits after the options object
 // but before the URL query parameters are applied, so a runtime override (e.g.

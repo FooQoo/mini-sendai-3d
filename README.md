@@ -20,7 +20,6 @@
 | 地図のデータ | Mapbox（アクセストークンが必要） | [OpenFreeMap](https://openfreemap.org/) が配る OpenStreetMap（登録もトークンも不要） |
 | 地図の見た目 | Mapbox 専用のスタイル | [`scripts/sendai/gen-style.mjs`](scripts/sendai/gen-style.mjs) で書き直し |
 | 空、霧、昼夜の明るさ | Mapbox の機能 | [`src/layers/sky-layer.js`](src/layers/sky-layer.js) で自作 |
-| 雨雲のレイヤー | 別配布のプラグイン（Mapbox の内部を書き換えて動く） | [`src/plugins/precipitation-plugin.js`](src/plugins/precipitation-plugin.js) で書き直し。色の対応表は [mapbox-gl-rain-layer](https://github.com/nagix/mapbox-gl-rain-layer)（MIT）から |
 | 交通データ | 首都圏 | 仙台（下の表） |
 
 ### なくなったもの
@@ -39,7 +38,6 @@
 | 仙台市バス | 時刻表と車両の位置 | 本物。**道筋は停留所を直線で結んだもの**（元のデータに道筋がないため） | 仙台市交通局、[公共交通オープンデータセンター](https://www.odpt.org/)、CC BY 4.0 |
 | 線路の形 | 駅と駅を結んだ曲線 | **おおよその形** | 下の駅の位置から計算 |
 | 駅の位置 | 緯度経度 | 本物（仙台駅はおおよそ） | English Wikipedia、CC BY-SA 4.0 |
-| 雨雲 | 気象レーダーの観測（10分ごと） | 本物。約1km四方の粗さ | [Weather data by RainViewer](https://www.rainviewer.com/)。個人と教育目的に限り無料で、キーは不要 |
 | 地図 | | | © OpenStreetMap contributors（ODbL）、OpenMapTiles、OpenFreeMap |
 
 新幹線、特急、貨物列車は入っていません。
