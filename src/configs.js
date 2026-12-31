@@ -148,7 +148,7 @@ const configs = {
         // Dates of the published versions. The newest one that has started is used.
         gtfsVersions: ['20261231', '20270101', '20270104', '20270108'],
         vehiclePositionUrl: BUS_VEHICLE_POSITION_URL,
-        color: '#C9A227'
+        color: '#7E93AB'
     }],
 
     // Route search URL. No route search service covers Sendai, so the search is

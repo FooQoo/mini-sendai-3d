@@ -201,7 +201,7 @@ const layers = [
     }, {minzoom: 13.5}),
     label('water-label', 'water_name', linear(8, 11, 14, 13), null, {'text-font': ['Noto Sans Italic']}),
     label('peak-label', 'mountain_peak', 11, null, {}, {minzoom: 11}),
-    label('place-neighbourhood', 'place', linear(13, 10.5, 16, 13), oneOf('class', 'neighbourhood', 'quarter', 'hamlet', 'isolated_dwelling'), {}, {minzoom: 13}),
+    label('place-neighbourhood', 'place', linear(14, 10.5, 16, 13), oneOf('class', 'neighbourhood', 'quarter', 'hamlet', 'isolated_dwelling'), {}, {minzoom: 14.8}),
     label('place-suburb', 'place', linear(10, 11, 15, 14), oneOf('class', 'suburb', 'village'), {}, {minzoom: 10}),
     label('airport-label', 'aerodrome_label', 12, null, {}, {minzoom: 9}),
     label('place-town', 'place', linear(7, 11, 14, 16), oneOf('class', 'town'), {}, {minzoom: 7, maxzoom: 15}),

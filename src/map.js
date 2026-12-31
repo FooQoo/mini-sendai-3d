@@ -2621,7 +2621,8 @@ export default class extends Evented {
                                     'case',
                                     ['to-boolean', ['feature-state', 'hidden']],
                                     0,
-                                    1
+                                    // Dim, so that the many bus routes don't outshine the railways
+                                    .35
                                 ],
                                 'busroute-highlighted': [
                                     'case',
@@ -2683,6 +2684,7 @@ export default class extends Evented {
                             id: `${key}-${id}-og-${zoom}`,
                             type: key === 'busstops' ? 'fill' : 'line',
                             source: id,
+                            minzoom: 14.6,
                             filter: ['all', ['==', ['get', 'zoom'], zoom], ['==', ['get', 'type'], 1]],
                             layout: {
                                 visibility: zoom === me.layerZoom ? 'visible' : 'none'
