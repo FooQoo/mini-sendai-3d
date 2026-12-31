@@ -2869,7 +2869,7 @@
                     [
                         "zoom"
                     ],
-                    13,
+                    14,
                     10.5,
                     16,
                     13
@@ -2898,7 +2898,7 @@
                 true,
                 false
             ],
-            "minzoom": 13
+            "minzoom": 14.8
         },
         {
             "id": "place-suburb",
